@@ -1,11 +1,33 @@
-После того как перешли в склонированную папку проекта открыть терминал (WSL на Windows) и прописать команды:
+# Развёртывание магазина в Kubernetes
 
-При первом запуске прописать:
-chmod +x ./init.sh
-chmod +x ./stop.sh
+Положите `twc-ambitious-cepheus-config.yaml` рядом с `init.sh` и `stop.sh`. Оба скрипта используют этот kubeconfig для работы с пространством имён `shop`. Файл содержит учётные данные и добавлен в `.gitignore`.
 
-Для запуска:
-./init.sh
+## Запуск
 
-Для остановки:
-./stop.sh
+Запускайте команды из корня проекта в Bash (на Windows подойдёт WSL с доступом к Docker и `kubectl`). Нужен реестр контейнеров, в который вы можете публиковать образы и из которого кластер может их скачивать. Ниже пример для Docker Hub. Замените `my-account` на имя своего аккаунта. Если репозитории закрытые, настройте `imagePullSecrets` для ServiceAccount `default` в `shop` перед запуском.
+
+```bash
+docker login
+bash ./init.sh docker.io/my-account
+```
+
+Скрипт проверяет подключение к кластеру, собирает и публикует образы `shop-api` и `shop-web`, затем разворачивает магазин в `shop`.
+
+## Доступ к магазину
+
+Проверьте, что поды готовы к работе, и запустите `port-forward`.
+
+```bash
+kubectl --kubeconfig=./twc-ambitious-cepheus-config.yaml -n shop get pods
+kubectl --kubeconfig=./twc-ambitious-cepheus-config.yaml -n shop port-forward svc/web-svc 8080:80
+```
+
+Откройте `http://localhost:8080` и оставьте терминал с `port-forward` открытым, пока пользуетесь магазином.
+
+## Остановка
+
+```bash
+bash ./stop.sh
+```
+
+Остановка удаляет ресурсы магазина, включая PVC с данными MongoDB. Пространство имён `shop` сохраняется.

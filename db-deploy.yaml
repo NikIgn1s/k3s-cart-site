@@ -4,6 +4,7 @@ metadata:
   name: mongo-pvc
   namespace: shop
 spec:
+  storageClassName: local-path
   accessModes:
     - ReadWriteOnce
   resources:
