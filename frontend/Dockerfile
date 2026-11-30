@@ -1,7 +1,7 @@
 FROM node:18.20.8-alpine AS build
 WORKDIR /app
-COPY package.json .
-RUN npm install --loglevel verbose
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 

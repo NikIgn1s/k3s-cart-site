@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: web
-        image: shop-web:latest
+        image: nikign1s/shop-web:20261130
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 80

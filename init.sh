@@ -28,6 +28,6 @@ docker push "$web_image"
 
 kubectl create namespace ignatenkona --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f "$SCRIPT_DIR/db-deploy.yaml"
-sed "s|image: shop-api:latest[[:space:]]*$|image: $api_image|" "$SCRIPT_DIR/api-deploy.yaml" | kubectl apply -f -
-sed "s|image: shop-web:latest[[:space:]]*$|image: $web_image|" "$SCRIPT_DIR/web-deploy.yaml" | kubectl apply -f -
+kubectl set image --local -f "$SCRIPT_DIR/api-deploy.yaml" "api=$api_image" -o yaml | kubectl apply -f -
+kubectl set image --local -f "$SCRIPT_DIR/web-deploy.yaml" "web=$web_image" -o yaml | kubectl apply -f -
 kubectl apply -f "$SCRIPT_DIR/autoscale.yaml"
