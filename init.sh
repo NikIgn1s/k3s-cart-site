@@ -26,7 +26,7 @@ docker build --platform linux/amd64 -t "$web_image" "$SCRIPT_DIR/frontend"
 docker push "$api_image"
 docker push "$web_image"
 
-kubectl create namespace shop --dry-run=client -o yaml | kubectl apply -f -
+kubectl create namespace ignatenkona --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f "$SCRIPT_DIR/db-deploy.yaml"
 sed "s|image: shop-api:latest[[:space:]]*$|image: $api_image|" "$SCRIPT_DIR/api-deploy.yaml" | kubectl apply -f -
 sed "s|image: shop-web:latest[[:space:]]*$|image: $web_image|" "$SCRIPT_DIR/web-deploy.yaml" | kubectl apply -f -

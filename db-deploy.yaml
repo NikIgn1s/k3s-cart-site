@@ -2,7 +2,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: mongo-pvc
-  namespace: shop
+  namespace: ignatenkona
 spec:
   storageClassName: local-path
   accessModes:
@@ -15,7 +15,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mongo
-  namespace: shop
+  namespace: ignatenkona
 spec:
   replicas: 1
   selector:
@@ -58,7 +58,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: mongo-svc
-  namespace: shop
+  namespace: ignatenkona
 spec:
   selector:
     app: mongo
