@@ -1,0 +1,5 @@
+apiVersion: v2
+name: shop
+description: Shopping cart with a React frontend, Express API and MongoDB
+type: application
+version: 0.1.1

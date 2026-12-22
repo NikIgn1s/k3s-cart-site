@@ -1,0 +1,18 @@
+{{- if not .Values.mongo.persistence.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-mongo
+  labels:
+    {{- include "shop.labels" (dict "root" . "component" "mongo") | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with .Values.mongo.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.mongo.persistence.size }}
+{{- else if not .Values.mongo.existingSecret }}
+{{- fail "Set mongo.existingSecret to the credentials of the existing MongoDB volume" }}
+{{- end }}

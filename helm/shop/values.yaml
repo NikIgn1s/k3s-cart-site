@@ -1,0 +1,53 @@
+imagePullSecrets: []
+
+web:
+  image:
+    repository: nikign1s/shop-web
+    tag: latest
+    pullPolicy: Always
+  replicas: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+api:
+  image:
+    repository: nikign1s/shop-api
+    tag: latest
+    pullPolicy: Always
+  waitImage: busybox:1.37.0
+  replicas: 2
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 50
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+mongo:
+  image:
+    repository: mongo
+    tag: "6.0.19"
+    pullPolicy: IfNotPresent
+  existingSecret: ""
+  persistence:
+    existingClaim: ""
+    storageClass: ""
+    size: 1Gi
+  resources: {}
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  tlsSecret: ""

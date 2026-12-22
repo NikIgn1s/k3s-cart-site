@@ -1,0 +1,30 @@
+{{- with .Values.api.autoscaling }}
+{{- if .enabled }}
+{{- if gt (int .minReplicas) (int .maxReplicas) }}
+{{- fail "api.autoscaling.minReplicas must not exceed maxReplicas" }}
+{{- end }}
+{{- if not (dig "requests" "cpu" "" (default dict $.Values.api.resources)) }}
+{{- fail "CPU autoscaling requires api.resources.requests.cpu" }}
+{{- end }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $.Release.Name }}-api
+  labels:
+    {{- include "shop.labels" (dict "root" $ "component" "api") | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $.Release.Name }}-api
+  minReplicas: {{ .minReplicas }}
+  maxReplicas: {{ .maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .targetCPUUtilizationPercentage }}
+{{- end }}
+{{- end }}

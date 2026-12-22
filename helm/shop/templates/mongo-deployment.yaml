@@ -1,0 +1,66 @@
+{{- $context := dict "root" . "component" "mongo" }}
+{{- $settings := .Values.mongo }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-mongo
+  labels:
+    {{- include "shop.labels" $context | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "shop.selector" $context | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "shop.selector" $context | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+      - name: mongo
+        image: "{{ $settings.image.repository }}:{{ $settings.image.tag }}"
+        imagePullPolicy: {{ $settings.image.pullPolicy }}
+        ports:
+        - name: mongo
+          containerPort: 27017
+        env:
+        - name: MONGO_INITDB_ROOT_USERNAME
+          value: "root"
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "shop.secret" . }}
+              key: password
+        {{- with $settings.resources }}
+        resources:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        startupProbe:
+          tcpSocket:
+            port: 27017
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 60
+        readinessProbe:
+          tcpSocket:
+            port: 27017
+          timeoutSeconds: 2
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket:
+            port: 27017
+          timeoutSeconds: 2
+          periodSeconds: 10
+        volumeMounts:
+        - name: data
+          mountPath: /data/db
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: {{ default (printf "%s-mongo" .Release.Name) $settings.persistence.existingClaim }}

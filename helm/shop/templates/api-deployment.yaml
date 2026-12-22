@@ -1,0 +1,66 @@
+{{- $context := dict "root" . "component" "api" }}
+{{- $settings := .Values.api }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    {{- include "shop.labels" $context | nindent 4 }}
+spec:
+  {{- if not $settings.autoscaling.enabled }}
+  replicas: {{ $settings.replicas }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "shop.selector" $context | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "shop.selector" $context | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+      - name: wait-mongo
+        image: {{ $settings.waitImage | quote }}
+        command: ['sh', '-c', 'until nc -z {{ .Release.Name }}-mongo 27017; do echo waiting; sleep 2; done']
+      containers:
+      - name: api
+        image: "{{ $settings.image.repository }}:{{ $settings.image.tag }}"
+        imagePullPolicy: {{ $settings.image.pullPolicy }}
+        ports:
+        - name: api
+          containerPort: 3000
+        env:
+        - name: MONGO_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "shop.secret" . }}
+              key: password
+        - name: MONGO_URL
+          value: "mongodb://root:$(MONGO_PASSWORD)@{{ .Release.Name }}-mongo:27017/admin"
+        resources:
+          {{- toYaml $settings.resources | nindent 10 }}
+        startupProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
+          timeoutSeconds: 2
+          periodSeconds: 5
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /api/ready
+            port: 3000
+          timeoutSeconds: 2
+          periodSeconds: 5
+          failureThreshold: 1
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 3000
+          periodSeconds: 15
+          timeoutSeconds: 2
+          failureThreshold: 3

@@ -1,0 +1,16 @@
+{{- range $component, $port := dict "api" 80 "web" 80 "mongo" 27017 }}
+{{- $context := dict "root" $ "component" $component }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Release.Name }}-{{ $component }}
+  labels:
+    {{- include "shop.labels" $context | nindent 4 }}
+spec:
+  selector:
+    {{- include "shop.selector" $context | nindent 4 }}
+  ports:
+    - port: {{ $port }}
+      targetPort: {{ $component }}
+{{- end }}

@@ -18,6 +18,8 @@ metadata:
   namespace: ignatenkona
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: mongo
@@ -36,15 +38,21 @@ spec:
           value: "root"
         - name: MONGO_INITDB_ROOT_PASSWORD
           value: "secret456"
+        startupProbe:
+          tcpSocket:
+            port: 27017
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 60
         readinessProbe:
           tcpSocket:
             port: 27017
-          initialDelaySeconds: 10
+          timeoutSeconds: 2
           periodSeconds: 5
         livenessProbe:
           tcpSocket:
             port: 27017
-          initialDelaySeconds: 30
+          timeoutSeconds: 2
           periodSeconds: 10
         volumeMounts:
         - name: data

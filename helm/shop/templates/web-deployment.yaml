@@ -1,0 +1,61 @@
+{{- $context := dict "root" . "component" "web" }}
+{{- $settings := .Values.web }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-web
+  labels:
+    {{- include "shop.labels" $context | nindent 4 }}
+spec:
+  replicas: {{ $settings.replicas }}
+  selector:
+    matchLabels:
+      {{- include "shop.selector" $context | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/nginx: {{ include (print $.Template.BasePath "/nginx.yaml") . | sha256sum }}
+      labels:
+        {{- include "shop.selector" $context | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+      - name: web
+        image: "{{ $settings.image.repository }}:{{ $settings.image.tag }}"
+        imagePullPolicy: {{ $settings.image.pullPolicy }}
+        ports:
+        - name: web
+          containerPort: 80
+        resources:
+          {{- toYaml $settings.resources | nindent 10 }}
+        startupProbe:
+          httpGet:
+            path: /
+            port: 80
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          timeoutSeconds: 2
+          periodSeconds: 5
+          failureThreshold: 1
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          timeoutSeconds: 2
+          periodSeconds: 10
+        volumeMounts:
+        - name: nginx-upstream
+          mountPath: /etc/nginx/conf.d/00-upstream.conf
+          subPath: upstream.conf
+      volumes:
+      - name: nginx-upstream
+        configMap:
+          name: {{ .Release.Name }}-nginx

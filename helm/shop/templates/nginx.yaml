@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-nginx
+  labels:
+    {{- include "shop.labels" (dict "root" . "component" "web") | nindent 4 }}
+data:
+  upstream.conf: |
+    upstream api-svc {
+      server {{ .Release.Name }}-api:80;
+    }

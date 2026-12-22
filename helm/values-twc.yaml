@@ -1,0 +1,19 @@
+web:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+
+api:
+  replicas: 1
+  autoscaling:
+    enabled: false
+  resources:
+    requests:
+      cpu: 15m
+      memory: 64Mi
+
+mongo:
+  persistence:
+    storageClass: local-path
